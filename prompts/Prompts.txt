@@ -1,0 +1,13 @@
+# Prompts Index
+
+Prompt history is now stored **session by session** in `prompts/sessions/`.
+
+- `prompts/PROJECT-STATUS.md` — where we are, what is left, next-up sheet (read first).
+- `prompts/sessions/YYYY-MM-DD-session-NN.md` — verbatim prompts + outcome per session.
+- `prompts/Development-History.md` — technical history of the build.
+
+This file used to hold all prompts in one place; it was split on 2026-12-11 so each
+session stays self-contained. See `sessions/2026-12-11-session-01.md` for the original log.
+
+To add a new session: create the next `sessions/<date>-session-<nn>.md` and log prompts there
+(automatic per `AGENTS.md`).

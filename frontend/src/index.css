@@ -1,0 +1,239 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-hand: 'Caveat', 'Comic Sans MS', cursive;
+
+  --color-canvas: #fbf7ed;
+  --color-paper: #fffdf8;
+  --color-cream: #f3ead5;
+  --color-sand: #ece0c3;
+
+  --color-ink: #1a1712;
+  --color-ink-soft: #2b261e;
+  --color-ink-muted: #6e6557;
+
+  --color-sun: #f5c63c;
+  --color-sun-soft: #fce9a8;
+  --color-sun-deep: #e9ae1b;
+
+  --color-brand: #ef5b45;
+  --color-brand-dark: #d9452f;
+  --color-brand-soft: #fde4de;
+
+  --color-accent: #f5c63c;
+  --color-lime: #c4e86a;
+  --color-lime-soft: #eaf7c9;
+  --color-sage: #1f8a7a;
+  --color-sage-soft: #ddf3ee;
+  --color-mint: #46c9b0;
+  --color-grape: #6c5ce7;
+  --color-grape-soft: #ebe7fc;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-sun text-ink;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  .heading-xl {
+    @apply text-[2.6rem] font-extrabold leading-[0.98] tracking-[-0.04em] sm:text-6xl lg:text-[4.5rem];
+  }
+
+  .heading-lg {
+    @apply text-4xl font-extrabold leading-[1] tracking-[-0.035em] sm:text-5xl;
+  }
+
+  .heading-md {
+    @apply text-3xl font-extrabold leading-[1.05] tracking-[-0.03em];
+  }
+
+  .field-label {
+    @apply mb-2 block text-[11px] font-extrabold uppercase tracking-[0.12em] text-ink/60;
+  }
+
+  .field-input {
+    @apply w-full rounded-2xl border-2 border-ink/10 bg-white px-4 py-3 text-[15px] font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-ink/35 focus:border-ink/60 focus:ring-4 focus:ring-sun/30;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink bg-ink px-6 py-3 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-ink-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-ink/20 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-sun {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink bg-sun px-6 py-3 text-sm font-extrabold text-ink transition hover:-translate-y-0.5 hover:bg-sun-soft focus:outline-none focus-visible:ring-4 focus-visible:ring-sun/40 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-mint {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink bg-mint px-6 py-3 text-sm font-extrabold text-ink transition hover:-translate-y-0.5 hover:bg-[#5fd7c0] focus:outline-none focus-visible:ring-4 focus-visible:ring-mint/30 active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink/15 bg-white px-6 py-3 text-sm font-extrabold text-ink transition hover:-translate-y-0.5 hover:border-ink hover:bg-paper focus:outline-none focus-visible:ring-4 focus-visible:ring-ink/10 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold text-ink transition hover:bg-ink/5 focus:outline-none focus-visible:ring-4 focus-visible:ring-ink/10;
+  }
+
+  .card {
+    @apply rounded-[1.75rem] border border-ink/10 bg-white shadow-[0_18px_40px_-28px_rgba(26,23,18,0.4)];
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-[11px] font-extrabold text-ink;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-2xl bg-ink/10;
+  }
+}
+
+/* Sun-dot halftone used behind stickers and hero doodles */
+.dot-grid {
+  background-image: radial-gradient(circle at 1px 1px, rgba(26, 23, 18, 0.18) 1.5px, transparent 0);
+  background-size: 16px 16px;
+}
+
+.dot-grid-light {
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.45) 1.5px, transparent 0);
+  background-size: 16px 16px;
+}
+
+.hero-sun {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.35), transparent 26%),
+    radial-gradient(circle at 86% 8%, rgba(255, 255, 255, 0.25), transparent 22%),
+    linear-gradient(180deg, #f8d451 0%, #f3c133 55%, #eab224 100%);
+}
+
+.ticket-notch {
+  mask-image: radial-gradient(circle 11px at 0 50%, transparent 98%, black 100%),
+    radial-gradient(circle 11px at 100% 50%, transparent 98%, black 100%);
+  mask-composite: intersect;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* perforation line for ticket-stub cards */
+.ticket-perforation {
+  background-image: linear-gradient(to bottom, rgba(26, 23, 18, 0.18) 45%, transparent 45%);
+  background-size: 2px 12px;
+  background-repeat: repeat-y;
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(-1deg);
+  }
+}
+
+.animate-float {
+  animation: float-y 7s ease-in-out infinite;
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.animate-wiggle {
+  animation: wiggle 5s ease-in-out infinite;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes marquee-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-x 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-wiggle,
+  .animate-rise,
+  .animate-marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
