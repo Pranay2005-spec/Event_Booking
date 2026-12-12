@@ -9,6 +9,7 @@ import {
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
+import { categories } from '../utils/categories';
 
 export interface FilterFormState {
   name: string;
@@ -30,22 +31,15 @@ export const emptyFilters: FilterFormState = {
   maxPrice: '',
 };
 
-export const categories = [
-  'Concert',
-  'Conference',
-  'Sports',
-  'Theatre',
-  'Food',
-  'Workshop',
-  'Business',
-];
-
 interface SearchFiltersProps {
   value: FilterFormState;
   onChange: (value: FilterFormState) => void;
   onSubmit: () => void;
   onReset: () => void;
   loading?: boolean;
+  cities?: string[];
+  city?: string;
+  onCityChange?: (city: string) => void;
 }
 
 const countActive = (filters: FilterFormState) =>
@@ -57,6 +51,9 @@ export const SearchFilters = ({
   onSubmit,
   onReset,
   loading = false,
+  cities = [],
+  city,
+  onCityChange,
 }: SearchFiltersProps) => {
   const [advanced, setAdvanced] = useState(false);
   const activeCount = countActive(value);
@@ -76,6 +73,29 @@ export const SearchFilters = ({
     >
       <div className="rounded-[1.6rem] border-2 border-ink bg-white p-2 shadow-[5px_6px_0_#1a1712] sm:rounded-full">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          {onCityChange && (
+            <>
+              <label className="flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 sm:w-44">
+                <MapPin className="h-4 w-4 shrink-0 text-brand" />
+                <select
+                  value={city ?? ''}
+                  onChange={(event) => onCityChange(event.target.value)}
+                  className="min-w-0 flex-1 bg-transparent text-sm font-extrabold text-ink outline-none"
+                  aria-label="Choose city"
+                  title="Choose a city to see shows near you"
+                >
+                  {cities.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <span className="hidden h-8 w-px bg-ink/10 sm:block" aria-hidden="true" />
+            </>
+          )}
+
           <label className="flex min-w-0 flex-1 items-center gap-3 rounded-full px-4 py-2.5 focus-within:bg-sun/10">
             <Search className="h-5 w-5 shrink-0 text-ink/45" />
             <input

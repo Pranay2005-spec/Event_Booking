@@ -41,6 +41,10 @@ export const eventService = {
       where.venue = { contains: query.venue, mode: 'insensitive' };
     }
 
+    if (query.city) {
+      where.city = { contains: query.city, mode: 'insensitive' };
+    }
+
     if (query.category) {
       where.category = { contains: query.category, mode: 'insensitive' };
     }

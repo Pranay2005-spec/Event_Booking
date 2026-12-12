@@ -38,6 +38,7 @@ model Event {
   code           String   @unique @db.VarChar(30)
   name           String   @db.VarChar(150)
   venue          String   @db.VarChar(150)
+  city           String   @default("Mumbai") @db.VarChar(80)
   category       String   @db.VarChar(50)
   dateTime       DateTime
   ticketPrice    Decimal  @db.Decimal(10, 2)
@@ -49,6 +50,7 @@ model Event {
 
   @@index([dateTime])
   @@index([venue])
+  @@index([city])
   @@index([category])
   @@index([ticketPrice])
 }

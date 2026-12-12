@@ -81,7 +81,9 @@ export const EventCard = ({ event, onBook, index = 0 }: EventCardProps) => {
           </p>
           <p className="flex items-center gap-2">
             <MapPin className="h-4 w-4 shrink-0 text-ink/45" />
-            <span className="truncate">{event.venue}</span>
+            <span className="truncate">
+              {event.venue} · {event.city}
+            </span>
           </p>
         </div>
 

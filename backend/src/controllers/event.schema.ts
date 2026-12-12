@@ -15,6 +15,7 @@ const eventFields = {
     ),
   name: z.string().trim().min(3, 'Name must be at least 3 characters').max(150),
   venue: z.string().trim().min(2, 'Venue is required').max(150),
+  city: z.string().trim().min(2, 'City is required').max(80).optional(),
   category: z.string().trim().min(2, 'Category is required').max(50),
   dateTime: z.coerce.date(),
   ticketPrice: z.coerce
@@ -35,6 +36,7 @@ export const updateEventSchema = z
     code: eventFields.code.optional(),
     name: eventFields.name.optional(),
     venue: eventFields.venue.optional(),
+    city: eventFields.city,
     category: eventFields.category.optional(),
     dateTime: eventFields.dateTime.optional(),
     ticketPrice: eventFields.ticketPrice.optional(),
@@ -59,6 +61,7 @@ export const eventSearchSchema = z
   .object({
     name: z.string().trim().max(150).optional(),
     venue: z.string().trim().max(150).optional(),
+    city: z.string().trim().max(80).optional(),
     category: z.string().trim().max(50).optional(),
     startDate: z.coerce.date().optional(),
     endDate: z.coerce.date().optional(),

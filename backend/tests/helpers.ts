@@ -40,6 +40,7 @@ interface EventOverrides {
   code?: string;
   name?: string;
   venue?: string;
+  city?: string;
   category?: string;
   dateTime?: Date;
   ticketPrice?: number;
@@ -54,6 +55,7 @@ export const createTestEvent = async (overrides: EventOverrides = {}) => {
       code: overrides.code ?? `EVT-${unique}`,
       name: overrides.name ?? 'Test Event',
       venue: overrides.venue ?? 'Test Venue',
+      city: overrides.city ?? 'Mumbai',
       category: overrides.category ?? 'Technology',
       dateTime: overrides.dateTime ?? new Date(Date.now() + 7 * 86_400_000),
       ticketPrice: overrides.ticketPrice ?? 500,
@@ -69,6 +71,7 @@ export const futureEventInput = (overrides: Record<string, unknown> = {}) => {
     code: `CONF-${unique}`,
     name: 'Future Conference 2026',
     venue: 'Convention Hall',
+    city: 'Mumbai',
     category: 'Technology',
     dateTime: new Date(Date.now() + 10 * 86_400_000).toISOString(),
     ticketPrice: 1250,

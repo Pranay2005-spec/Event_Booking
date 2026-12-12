@@ -60,6 +60,18 @@ describe('Events', () => {
     expect(byCategory.body.data[0].name).toBe('Jazz Evening');
   });
 
+  it('searches events by city', async () => {
+    await createTestEvent({ name: 'Mumbai City Show', city: 'Mumbai' });
+    await createTestEvent({ name: 'Delhi City Show', city: 'Delhi' });
+
+    const response = await api.get('/api/events/search?city=delhi');
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.map((event: { name: string }) => event.name)).toEqual([
+      'Delhi City Show',
+    ]);
+  });
+
   it('searches events by date range and price range', async () => {
     await createTestEvent({
       name: 'Early Cheap Event',

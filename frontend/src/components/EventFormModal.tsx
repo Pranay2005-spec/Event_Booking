@@ -42,6 +42,7 @@ export const EventFormModal = ({
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [venue, setVenue] = useState('');
+  const [city, setCity] = useState('Mumbai');
   const [category, setCategory] = useState('Concert');
   const [dateTime, setDateTime] = useState(defaultStart);
   const [ticketPrice, setTicketPrice] = useState('999');
@@ -56,6 +57,7 @@ export const EventFormModal = ({
       setCode(event.code);
       setName(event.name);
       setVenue(event.venue);
+      setCity(event.city);
       setCategory(event.category);
       setDateTime(toDateTimeLocal(event.dateTime));
       setTicketPrice(String(event.ticketPrice));
@@ -64,6 +66,7 @@ export const EventFormModal = ({
       setCode('');
       setName('');
       setVenue('');
+      setCity('Mumbai');
       setCategory('Concert');
       setDateTime(defaultStart());
       setTicketPrice('999');
@@ -101,6 +104,7 @@ export const EventFormModal = ({
       code: code.trim(),
       name: name.trim(),
       venue: venue.trim(),
+      city: city.trim(),
       category,
       dateTime: isoDate,
       ticketPrice: price,
@@ -195,6 +199,23 @@ export const EventFormModal = ({
 
           <label className="block">
             <span className="field-label flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-brand" /> City
+            </span>
+            <input
+              value={city}
+              onChange={(inputEvent) => setCity(inputEvent.target.value)}
+              className="field-input"
+              placeholder="Mumbai"
+              minLength={2}
+              maxLength={80}
+              required
+            />
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="field-label flex items-center gap-1.5">
               <Ticket className="h-3.5 w-3.5 text-brand" /> Category
             </span>
             <select
@@ -210,20 +231,20 @@ export const EventFormModal = ({
               ))}
             </select>
           </label>
-        </div>
 
-        <label className="block">
-          <span className="field-label flex items-center gap-1.5">
-            <CalendarDays className="h-3.5 w-3.5 text-brand" /> Date and time
-          </span>
-          <input
-            type="datetime-local"
-            value={dateTime}
-            onChange={(inputEvent) => setDateTime(inputEvent.target.value)}
-            className="field-input"
-            required
-          />
-        </label>
+          <label className="block">
+            <span className="field-label flex items-center gap-1.5">
+              <CalendarDays className="h-3.5 w-3.5 text-brand" /> Date and time
+            </span>
+            <input
+              type="datetime-local"
+              value={dateTime}
+              onChange={(inputEvent) => setDateTime(inputEvent.target.value)}
+              className="field-input"
+              required
+            />
+          </label>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">

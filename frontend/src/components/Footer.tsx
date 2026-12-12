@@ -44,7 +44,7 @@ export const Footer = () => {
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink">Discover</p>
             <div className="mt-4 flex flex-col gap-3 text-sm font-bold text-ink/55">
-              <Link to="/" className="transition hover:text-brand">
+              <Link to="/events" className="transition hover:text-brand">
                 Upcoming events
               </Link>
               <Link to="/my-bookings" className="transition hover:text-brand">

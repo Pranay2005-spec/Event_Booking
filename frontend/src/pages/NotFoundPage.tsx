@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { StickerDoodle, TicketDoodle } from '../components/Doodles';
 
 export const NotFoundPage = () => (
-  <div className="container-page flex min-h-[62vh] flex-col items-center justify-center py-16 text-center">
+  <div className="container-page flex min-h-[62vh] flex-col items-center justify-center pb-16 pt-32 text-center">
     <div className="relative">
       <TicketDoodle className="w-48 rotate-[-8deg]" fill="#fdfbf5" accent="#ef5b45" />
       <StickerDoodle

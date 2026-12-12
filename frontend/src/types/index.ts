@@ -14,6 +14,7 @@ export interface Event {
   code: string;
   name: string;
   venue: string;
+  city: string;
   category: string;
   dateTime: string;
   ticketPrice: number;
@@ -47,6 +48,7 @@ export interface EventInput {
   code: string;
   name: string;
   venue: string;
+  city?: string;
   category: string;
   dateTime: string;
   ticketPrice: number;
@@ -58,6 +60,7 @@ export type EventUpdateInput = Omit<EventInput, 'seatsAvailable'>;
 export interface EventFilters {
   name?: string;
   venue?: string;
+  city?: string;
   category?: string;
   startDate?: string;
   endDate?: string;

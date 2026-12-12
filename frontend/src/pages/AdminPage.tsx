@@ -169,7 +169,7 @@ export const AdminPage = () => {
   };
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page pb-10 pt-28 sm:pb-14 sm:pt-32">
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
           <p className="eyebrow">
