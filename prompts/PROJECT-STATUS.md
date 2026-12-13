@@ -101,8 +101,9 @@ the whole tree committed. The only optional item left is a live deployment.
 - Auth context persists user/token in localStorage.
 
 ### Process
-- Session-wise prompt logs in `prompts/sessions/`.
-- `AGENTS.md` instructs every future session to read status, log prompts, update docs.
+- Session-wise prompt logs in `prompts/sessions/` (historical; prompt logging retired 2026-12-13
+  by user request — new work is recorded in this status file and `Development-History.md`).
+- `AGENTS.md` instructs every future session to read status, update docs, and verify with tests.
 
 ---
 

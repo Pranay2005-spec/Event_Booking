@@ -11,14 +11,13 @@ This repository is an **Event Ticket Booking System** (Incubyte assessment):
 3. Skim `prompts/Development-History.md` for the technical history.
 4. Only then start working. Never repeat completed setup or ask the user to re-explain the project.
 
-## Session-wise prompt logging (do this automatically)
+## Session notes (history only — no new prompt logging)
 
-- Each chat session gets its own file: `prompts/sessions/YYYY-MM-DD-session-NN.md`.
-  - Determine the next number by listing `prompts/sessions/`; if no file exists for today, create one.
-- Immediately log the user's **first prompt verbatim** in that file, under a `## Prompt 1` heading.
-  Append every later prompt verbatim as `## Prompt N` as the session continues.
-- At the end of the session, add an `## Outcome of this session` section summarizing what changed.
-- Do **not** ask the user to say "save the prompt" — do it without being told.
+- Prompt logging is **retired** (user request, 2026-12-13). Do **not** create new
+  `prompts/sessions/` files and do **not** save the user's prompts verbatim.
+- Existing files in `prompts/sessions/` stay as historical records and are safe to read.
+- When a session makes meaningful changes, just update `PROJECT-STATUS.md` and
+  `Development-History.md`.
 
 ## End-of-session maintenance
 
@@ -26,7 +25,6 @@ Update these files before finishing any work:
 
 1. `prompts/PROJECT-STATUS.md` — tick off finished items, update "Where we are", "Still left", and the next-up sheet.
 2. `prompts/Development-History.md` — append a dated entry describing what was implemented/verified.
-3. The current session file — outcome summary.
 
 ## Ground rules
 
