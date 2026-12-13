@@ -65,6 +65,18 @@ export const eventsApi = {
     );
     return unwrap(response);
   },
+
+  async uploadImage(id: string, file: File) {
+    const form = new FormData();
+    form.append('image', file);
+    const response = await api.post<ApiResponse<Event>>(`/events/${id}/image`, form);
+    return unwrap(response);
+  },
+
+  async removeImage(id: string) {
+    const response = await api.delete<ApiResponse<Event>>(`/events/${id}/image`);
+    return unwrap(response);
+  },
 };
 
 export const bookingsApi = {

@@ -14,6 +14,13 @@ const eventFields = {
       'Event code may only contain letters, numbers, dashes and underscores',
     ),
   name: z.string().trim().min(3, 'Name must be at least 3 characters').max(150),
+  artist: z
+    .string()
+    .trim()
+    .max(120, 'Artist must be at most 120 characters')
+    .optional()
+    .nullable()
+    .transform((value) => value || null),
   venue: z.string().trim().min(2, 'Venue is required').max(150),
   city: z.string().trim().min(2, 'City is required').max(80).optional(),
   category: z.string().trim().min(2, 'Category is required').max(50),
@@ -35,6 +42,7 @@ export const updateEventSchema = z
   .object({
     code: eventFields.code.optional(),
     name: eventFields.name.optional(),
+    artist: eventFields.artist,
     venue: eventFields.venue.optional(),
     city: eventFields.city,
     category: eventFields.category.optional(),

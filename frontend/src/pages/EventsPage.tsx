@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
 import { LayoutGrid, SlidersHorizontal, Ticket } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { getApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/services';
-import { BookingModal } from '../components/BookingModal';
-import { EventCard } from '../components/EventCard';
+import { BookingFlow } from '../components/BookingFlow';
+import {
+  CrowdSilhouette,
+  MegaphoneDoodle,
+  SparkDoodle,
+  TicketDoodle,
+} from '../components/Doodles';
+import { EventCarousel } from '../components/EventCarousel';
 import {
   emptyFilters,
   SearchFilters,
   type FilterFormState,
 } from '../components/SearchFilters';
 import { Spinner } from '../components/Spinner';
-import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import type { Booking, Event, EventFilters } from '../types';
 import { categoryNav } from '../utils/categories';
@@ -35,10 +39,7 @@ const toApiFilters = (form: FilterFormState): EventFilters => {
 };
 
 export const EventsPage = () => {
-  const { isAuthenticated } = useAuth();
   const { toast } = useToast();
-  const navigate = useNavigate();
-  const location = useLocation();
 
   const [events, setEvents] = useState<Event[]>([]);
   const [filters, setFilters] = useState<FilterFormState>(emptyFilters);
@@ -72,12 +73,6 @@ export const EventsPage = () => {
   }, []);
 
   const handleBook = (event: Event) => {
-    if (!isAuthenticated) {
-      toast('Sign in to reserve your seats.', 'info');
-      navigate('/login', { state: { from: `${location.pathname}${location.search}` } });
-      return;
-    }
-
     if (event.seatsAvailable === 0) {
       toast('This event is sold out.', 'error');
       return;
@@ -109,20 +104,33 @@ export const EventsPage = () => {
 
   return (
     <>
-      {/* PAGE HEADER + SEARCH */}
-      <section className="border-b-2 border-ink/10 bg-cream/50">
-        <div className="container-page pt-28 pb-8 sm:pt-32">
-          <p className="eyebrow">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-            The full line-up
-          </p>
-          <h1 className="heading-lg mt-2">All events</h1>
-          <p className="mt-2 max-w-xl text-sm font-semibold leading-6 text-ink/55">
-            Search by name, venue, date or price — or jump straight into a category
-            below.
-          </p>
+      {/* HERO + SEARCH */}
+      <section className="hero-sun relative overflow-hidden pb-10 text-ink">
+        <div className="pointer-events-none absolute inset-0 hidden xl:block" aria-hidden="true">
+          <TicketDoodle className="absolute left-[5%] top-[34%] w-40 -rotate-12 animate-float" />
+          <MegaphoneDoodle className="absolute right-[4%] top-[28%] w-44 rotate-2" />
+          <SparkDoodle className="absolute left-[26%] top-[16%] w-11" />
+          <SparkDoodle className="absolute right-[24%] bottom-[28%] w-8" />
+          <span className="absolute left-[20%] top-[62%] h-2.5 w-2.5 rounded-full bg-brand" />
+          <span className="absolute right-[19%] top-[14%] h-2 w-2 rounded-full bg-grape" />
+        </div>
 
-          <div className="mt-7 max-w-3xl">
+        <div className="container-page relative z-10 pt-28 sm:pt-32">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-white/70 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-ink">
+              <Ticket className="h-3.5 w-3.5 text-brand" />
+              The full line-up
+            </span>
+
+            <h1 className="heading-xl mt-6 text-balance">All events</h1>
+
+            <p className="mx-auto mt-4 max-w-xl text-sm font-semibold leading-6 text-ink/65 sm:text-base">
+              Search by name, venue, date or price — or jump straight into a
+              category below.
+            </p>
+          </div>
+
+          <div className="mx-auto mt-8 max-w-4xl">
             <SearchFilters
               value={filters}
               onChange={setFilters}
@@ -132,6 +140,8 @@ export const EventsPage = () => {
             />
           </div>
         </div>
+
+        <CrowdSilhouette className="mt-8 h-20 w-full text-[#dba716] sm:h-24" />
       </section>
 
       {/* CATEGORY CIRCLES */}
@@ -183,56 +193,19 @@ export const EventsPage = () => {
       </section>
 
       {/* RESULTS */}
-      <section id="all-events" className="container-page scroll-mt-24 pt-12 sm:pt-14">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink/10 pb-4">
-          <div>
-            <p className="eyebrow">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-              {searched ? 'Filtered' : 'Everything on sale'}
-            </p>
-            <h2 className="heading-md mt-2">
-              {searched
-                ? filters.category
-                  ? `${filters.category} events`
-                  : 'Search results'
-                : 'Browse everything'}
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {loading ? (
-              <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] text-ink/45">
-                <Spinner className="h-4 w-4" /> Loading
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-1.5 text-[11px] font-extrabold">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-ink/50" />
-                {events.length} event{events.length === 1 ? '' : 's'}
-              </span>
-            )}
-
-            {searched && (
-              <button
-                type="button"
-                onClick={handleReset}
-                className="rounded-full border-2 border-ink/15 bg-white px-3 py-1.5 text-[11px] font-extrabold transition hover:border-ink"
-              >
-                Clear filters
-              </button>
-            )}
-          </div>
-        </div>
-
-        {error ? (
-          <div className="mt-8 rounded-[1.75rem] border-2 border-brand/30 bg-brand-soft p-8 text-center">
+      {error ? (
+        <section id="all-events" className="container-page scroll-mt-24 pt-12 sm:pt-14">
+          <div className="rounded-[1.75rem] border-2 border-brand/30 bg-brand-soft p-8 text-center">
             <p className="heading-md text-brand-dark">The ticket desk is quiet.</p>
             <p className="mt-2 text-sm font-semibold text-brand-dark/80">{error}</p>
             <button type="button" onClick={() => void loadEvents(filters)} className="btn-secondary mt-5">
               <Spinner className="h-4 w-4" /> Try again
             </button>
           </div>
-        ) : !loading && events.length === 0 ? (
-          <div className="mt-8 rounded-[1.75rem] border-2 border-dashed border-ink/25 bg-white/70 px-6 py-16 text-center">
+        </section>
+      ) : !loading && events.length === 0 ? (
+        <section id="all-events" className="container-page scroll-mt-24 pt-12 sm:pt-14">
+          <div className="rounded-[1.75rem] border-2 border-dashed border-ink/25 bg-white/70 px-6 py-16 text-center">
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border-2 border-ink bg-sun">
               <Ticket className="h-7 w-7" />
             </div>
@@ -245,31 +218,52 @@ export const EventsPage = () => {
               Show all events
             </button>
           </div>
-        ) : (
-          <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {loading
-              ? Array.from({ length: 8 }).map((_, index) => (
-                  <div key={index} className="card overflow-hidden">
-                    <div className="skeleton h-[230px] rounded-none" />
-                    <div className="space-y-3 p-5">
-                      <div className="skeleton h-3 w-20" />
-                      <div className="skeleton h-6 w-4/5" />
-                      <div className="skeleton h-4 w-2/3" />
-                      <div className="flex justify-between pt-3">
-                        <div className="skeleton h-8 w-24" />
-                        <div className="skeleton h-9 w-24 rounded-full" />
-                      </div>
-                    </div>
-                  </div>
-                ))
-              : events.map((event, index) => (
-                  <EventCard key={event.id} event={event} index={index} onBook={handleBook} />
-                ))}
-          </div>
-        )}
-      </section>
+        </section>
+      ) : (
+        <EventCarousel
+          id="all-events"
+          events={events}
+          loading={loading}
+          autoPlay={!searched}
+          showSeeAll={false}
+          eyebrow={searched ? 'Filtered' : 'Everything on sale'}
+          title={
+            searched
+              ? filters.category
+                ? `${filters.category} events`
+                : 'Search results'
+              : 'Browse everything'
+          }
+          meta={
+            loading
+              ? 'Finding the best seats in the house…'
+              : `Pick a poster to book — or slide through ${events.length} event${events.length === 1 ? '' : 's'}.`
+          }
+          onBook={handleBook}
+          actions={
+            <>
+              {!loading && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-1.5 text-[11px] font-extrabold">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-ink/50" />
+                  {events.length} event{events.length === 1 ? '' : 's'}
+                </span>
+              )}
 
-      <BookingModal
+              {searched && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="rounded-full border-2 border-ink/15 bg-white px-3 py-1.5 text-[11px] font-extrabold transition hover:border-ink"
+                >
+                  Clear filters
+                </button>
+              )}
+            </>
+          }
+        />
+      )}
+
+      <BookingFlow
         event={selected}
         onClose={() => setSelected(null)}
         onBooked={handleBooked}

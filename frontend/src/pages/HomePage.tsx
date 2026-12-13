@@ -3,10 +3,9 @@ import {
   Sparkles,
   Ticket,
 } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { getApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/services';
-import { BookingModal } from '../components/BookingModal';
+import { BookingFlow } from '../components/BookingFlow';
 import {
   CalendarDoodle,
   CrowdSilhouette,
@@ -23,7 +22,6 @@ import {
   type FilterFormState,
 } from '../components/SearchFilters';
 import { Spinner } from '../components/Spinner';
-import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import type { Booking, Event, EventFilters } from '../types';
 import { toIsoDate } from '../utils/format';
@@ -49,10 +47,7 @@ const ALL_CITIES = 'All cities';
 const CITY_STORAGE_KEY = 'eventhub:city';
 
 export const HomePage = () => {
-  const { isAuthenticated } = useAuth();
   const { toast } = useToast();
-  const navigate = useNavigate();
-  const location = useLocation();
 
   const [events, setEvents] = useState<Event[]>([]);
   const [allEvents, setAllEvents] = useState<Event[]>([]);
@@ -91,12 +86,6 @@ export const HomePage = () => {
   }, []);
 
   const handleBook = (event: Event) => {
-    if (!isAuthenticated) {
-      toast('Sign in to reserve your seats.', 'info');
-      navigate('/login', { state: { from: `${location.pathname}${location.search}` } });
-      return;
-    }
-
     if (event.seatsAvailable === 0) {
       toast('This event is sold out.', 'error');
       return;
@@ -287,7 +276,7 @@ export const HomePage = () => {
         </>
       )}
 
-      <BookingModal
+      <BookingFlow
         event={selected}
         onClose={() => setSelected(null)}
         onBooked={handleBooked}

@@ -16,7 +16,9 @@ const events = [
   {
     id: '10000000-0000-4000-8000-000000000001',
     code: 'NEON-2026',
+    imageUrl: '/media/images/neon-nights.jpg',
     name: 'Neon Nights: Electronic Music Festival',
+    artist: 'DJ Astra & Friends',
     category: 'Concert',
     venue: 'Skyline Amphitheatre',
     city: 'Mumbai',
@@ -27,7 +29,9 @@ const events = [
   {
     id: '10000000-0000-4000-8000-000000000002',
     code: 'LAUGH-2026',
+    imageUrl: '/media/images/standup-collective.jpg',
     name: 'The Standup Collective Live',
+    artist: 'The Standup Collective',
     category: 'Theatre',
     venue: 'The Laugh Factory',
     city: 'Mumbai',
@@ -38,7 +42,9 @@ const events = [
   {
     id: '10000000-0000-4000-8000-000000000003',
     code: 'FUTURESTACK-2026',
+    imageUrl: '/media/images/futurestack.jpg',
     name: 'FutureStack Developer Conference',
+    artist: 'Aarav Mehta',
     category: 'Conference',
     venue: 'Hyderabad Convention Centre',
     city: 'Hyderabad',
@@ -49,7 +55,9 @@ const events = [
   {
     id: '10000000-0000-4000-8000-000000000004',
     code: 'RANGOLI-2026',
+    imageUrl: '/media/images/rangoli-dance.jpg',
     name: 'Rangoli: A Celebration of Indian Dance',
+    artist: 'Nritya Dance Company',
     category: 'Theatre',
     venue: 'Kamani Auditorium',
     city: 'Delhi',
@@ -60,7 +68,9 @@ const events = [
   {
     id: '10000000-0000-4000-8000-000000000005',
     code: 'COURTSIDE-2026',
+    imageUrl: '/media/images/courtside.jpg',
     name: 'Courtside: Mumbai vs Bengaluru',
+    artist: 'Mumbai Hoopers vs Bengaluru Blazers',
     category: 'Sports',
     venue: 'NSCI Dome',
     city: 'Mumbai',
@@ -71,7 +81,9 @@ const events = [
   {
     id: '10000000-0000-4000-8000-000000000006',
     code: 'NIGHTBAZAAR-2026',
+    imageUrl: '/media/images/midnight-bazaar.jpg',
     name: 'Midnight Food Bazaar',
+    artist: 'Chef Rhea Kapoor & 20 street kitchens',
     category: 'Food',
     venue: 'Riverfront Gardens',
     city: 'Bengaluru',
@@ -82,7 +94,9 @@ const events = [
   {
     id: '10000000-0000-4000-8000-000000000007',
     code: 'PUNEJAM-2026',
+    imageUrl: '/media/images/pune-comedy.jpg',
     name: 'Pune Comedy Jam',
+    artist: 'Kunal Deshpande',
     category: 'Theatre',
     venue: 'Bal Gandharva Rang Mandir',
     city: 'Pune',
@@ -93,7 +107,9 @@ const events = [
   {
     id: '10000000-0000-4000-8000-000000000008',
     code: 'INDIEBLR-2026',
+    imageUrl: '/media/images/indie-nights.jpg',
     name: 'Indie Nights Bengaluru',
+    artist: 'The Paper Lanterns',
     category: 'Concert',
     venue: 'Phoenix Arena',
     city: 'Bengaluru',
@@ -104,7 +120,9 @@ const events = [
   {
     id: '10000000-0000-4000-8000-000000000009',
     code: 'DELHIBRUNCH-2026',
+    imageUrl: '/media/images/sunday-brunch.jpg',
     name: 'Sunday Soulful Brunch',
+    artist: 'Chef Ishaan Malhotra',
     category: 'Food',
     venue: 'Lodhi Garden Lawns',
     city: 'Delhi',
@@ -148,9 +166,11 @@ const main = async () => {
       where: { code: event.code },
       update: {
         name: event.name,
+        artist: event.artist,
         category: event.category,
         venue: event.venue,
         city: event.city,
+        imageUrl: event.imageUrl,
         dateTime: event.dateTime,
         ticketPrice: event.ticketPrice,
       },

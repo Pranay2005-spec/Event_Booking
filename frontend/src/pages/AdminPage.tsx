@@ -306,8 +306,16 @@ export const AdminPage = () => {
                       <tr key={event.id} className="group transition hover:bg-sun/10">
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
-                            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink ${style.tile}`}>
-                              <style.icon className="h-5 w-5 text-ink" />
+                            <span className={`grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-ink ${style.tile}`}>
+                              {event.imageUrl ? (
+                                <img
+                                  src={event.imageUrl}
+                                  alt=""
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <style.icon className="h-5 w-5 text-ink" />
+                              )}
                             </span>
                             <div className="min-w-0">
                               <p className="max-w-[18rem] truncate text-sm font-extrabold text-ink">
@@ -388,8 +396,16 @@ export const AdminPage = () => {
                 return (
                   <div key={event.id} className="p-4">
                     <div className="flex items-start gap-3">
-                      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-ink ${style.tile}`}>
-                        <style.icon className="h-5 w-5 text-ink" />
+                      <span className={`grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-ink ${style.tile}`}>
+                        {event.imageUrl ? (
+                          <img
+                            src={event.imageUrl}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <style.icon className="h-5 w-5 text-ink" />
+                        )}
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-brand">

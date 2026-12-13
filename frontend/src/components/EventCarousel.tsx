@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Event } from '../types';
@@ -12,6 +13,8 @@ interface EventCarouselProps {
   title: string;
   meta: string;
   autoPlay?: boolean;
+  showSeeAll?: boolean;
+  actions?: ReactNode;
   onBook: (event: Event) => void;
 }
 
@@ -28,6 +31,8 @@ export const EventCarousel = ({
   title,
   meta,
   autoPlay = true,
+  showSeeAll = true,
+  actions,
   onBook,
 }: EventCarouselProps) => {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -105,12 +110,17 @@ export const EventCarousel = ({
           <p className="mt-2 max-w-md text-sm font-semibold leading-6 text-ink/55">{meta}</p>
         </div>
 
-        <Link
-          to="/events"
-          className="mb-1 inline-flex shrink-0 items-center gap-0.5 text-xs font-extrabold text-brand transition hover:text-brand-dark"
-        >
-          See all <ChevronRight className="h-4 w-4" />
-        </Link>
+        <div className="mb-1 flex shrink-0 flex-wrap items-center justify-end gap-3">
+          {actions}
+          {showSeeAll && (
+            <Link
+              to="/events"
+              className="inline-flex shrink-0 items-center gap-0.5 text-xs font-extrabold text-brand transition hover:text-brand-dark"
+            >
+              See all <ChevronRight className="h-4 w-4" />
+            </Link>
+          )}
+        </div>
       </div>
 
       <div

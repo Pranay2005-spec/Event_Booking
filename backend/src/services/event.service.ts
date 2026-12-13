@@ -113,6 +113,17 @@ export const eventService = {
     }
 
     await eventModel.remove(id);
+    return event;
+  },
+
+  async setImage(id: string, imageUrl: string | null) {
+    const event = await eventModel.findById(id);
+    if (!event) {
+      throw ApiError.notFound('Event not found');
+    }
+
+    const updated = await eventModel.update(id, { imageUrl });
+    return { event: toEventResponse(updated), previousImageUrl: event.imageUrl };
   },
 
   async addSeats(id: string, input: AddSeatsInput) {

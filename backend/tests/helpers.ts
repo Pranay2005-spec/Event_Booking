@@ -70,6 +70,7 @@ export const futureEventInput = (overrides: Record<string, unknown> = {}) => {
   return {
     code: `CONF-${unique}`,
     name: 'Future Conference 2026',
+    artist: 'Future Collective',
     venue: 'Convention Hall',
     city: 'Mumbai',
     category: 'Technology',

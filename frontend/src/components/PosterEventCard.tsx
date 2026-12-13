@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import type { Event } from '../types';
 import { formatDay, formatMonth, formatPrice, formatTime, isPast } from '../utils/format';
-import { CategoryArtwork } from './CategoryArtwork';
+import { EventPoster } from './EventPoster';
 
 interface PosterEventCardProps {
   event: Event;
@@ -30,9 +30,8 @@ export const PosterEventCard = ({ event, onBook, index = 0 }: PosterEventCardPro
         className="relative block aspect-[2/3] w-full overflow-hidden rounded-xl border-2 border-ink/10 bg-cream text-left transition duration-300 hover:-translate-y-1 hover:border-ink/30 hover:shadow-[0_18px_35px_-22px_rgba(26,23,18,0.5)] disabled:pointer-events-none"
         aria-label={`Book ${event.name}`}
       >
-        <CategoryArtwork
-          category={event.category}
-          code={event.code}
+        <EventPoster
+          event={event}
           className="h-full w-full"
         />
 

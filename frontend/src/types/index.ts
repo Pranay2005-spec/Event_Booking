@@ -13,12 +13,14 @@ export interface Event {
   id: string;
   code: string;
   name: string;
+  artist: string | null;
   venue: string;
   city: string;
   category: string;
   dateTime: string;
   ticketPrice: number;
   seatsAvailable: number;
+  imageUrl: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -47,6 +49,7 @@ export interface RegisterInput extends LoginInput {
 export interface EventInput {
   code: string;
   name: string;
+  artist?: string;
   venue: string;
   city?: string;
   category: string;

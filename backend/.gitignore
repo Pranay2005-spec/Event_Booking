@@ -8,3 +8,7 @@ coverage
 
 # Generated Prisma client
 /src/generated/prisma
+
+# Uploaded event posters are runtime data, not source
+/public/uploads/*
+!/public/uploads/.gitkeep

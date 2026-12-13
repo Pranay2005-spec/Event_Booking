@@ -12,7 +12,7 @@ import {
 import { Link } from 'react-router-dom';
 import { getApiErrorMessage } from '../api/client';
 import { bookingsApi } from '../api/services';
-import { CategoryArtwork } from '../components/CategoryArtwork';
+import { EventPoster } from '../components/EventPoster';
 import { Modal } from '../components/Modal';
 import { PageLoader, Spinner } from '../components/Spinner';
 import { useAuth } from '../context/AuthContext';
@@ -192,9 +192,8 @@ export const MyBookingsPage = () => {
                       : 'border-ink/15 opacity-80'
                   }`}
                 >
-                  <CategoryArtwork
-                    category={booking.event.category}
-                    code={booking.event.code}
+                  <EventPoster
+                    event={booking.event}
                     className="min-h-[150px] w-full border-b-2 border-dashed border-ink/20 md:min-h-full md:border-b-0 md:border-r-2"
                     compact
                   />

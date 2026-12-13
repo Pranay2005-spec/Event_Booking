@@ -1,5 +1,5 @@
-import { FormEvent, useEffect, useState } from 'react';
-import { CalendarDays, MapPin, Save, Ticket } from 'lucide-react';
+import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import { CalendarDays, ImagePlus, MapPin, Mic2, Save, Ticket, Trash2, Undo2 } from 'lucide-react';
 import { getApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/services';
 import { useToast } from '../context/ToastContext';
@@ -41,12 +41,17 @@ export const EventFormModal = ({
   const { toast } = useToast();
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
+  const [artist, setArtist] = useState('');
   const [venue, setVenue] = useState('');
   const [city, setCity] = useState('Mumbai');
   const [category, setCategory] = useState('Concert');
   const [dateTime, setDateTime] = useState(defaultStart);
   const [ticketPrice, setTicketPrice] = useState('999');
   const [seatsAvailable, setSeatsAvailable] = useState('100');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState('');
+  const [removePoster, setRemovePoster] = useState(false);
+  const [imageError, setImageError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -56,6 +61,7 @@ export const EventFormModal = ({
     if (event) {
       setCode(event.code);
       setName(event.name);
+      setArtist(event.artist ?? '');
       setVenue(event.venue);
       setCity(event.city);
       setCategory(event.category);
@@ -65,6 +71,7 @@ export const EventFormModal = ({
     } else {
       setCode('');
       setName('');
+      setArtist('');
       setVenue('');
       setCity('Mumbai');
       setCategory('Concert');
@@ -75,7 +82,46 @@ export const EventFormModal = ({
 
     setError('');
     setSubmitting(false);
+    setImageFile(null);
+    setImagePreview('');
+    setRemovePoster(false);
+    setImageError('');
   }, [open, event]);
+
+  // Release preview object URLs when they are replaced or the modal closes.
+  useEffect(
+    () => () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview);
+    },
+    [imagePreview],
+  );
+
+  const handleImageChange = (inputEvent: ChangeEvent<HTMLInputElement>) => {
+    const file = inputEvent.target.files?.[0];
+    // Reset so picking the same file again still fires a change event.
+    inputEvent.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setImageError('Choose a JPEG, PNG, WebP or GIF image.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError('Poster must be 5 MB or smaller.');
+      return;
+    }
+
+    setImageError('');
+    setRemovePoster(false);
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const clearSelectedImage = () => {
+    setImageFile(null);
+    setImagePreview('');
+  };
 
   const handleSubmit = async (submitEvent: FormEvent) => {
     submitEvent.preventDefault();
@@ -103,6 +149,7 @@ export const EventFormModal = ({
     const updatePayload: EventUpdateInput = {
       code: code.trim(),
       name: name.trim(),
+      artist: artist.trim(),
       venue: venue.trim(),
       city: city.trim(),
       category,
@@ -113,12 +160,18 @@ export const EventFormModal = ({
     setSubmitting(true);
 
     try {
-      const saved = event
+      let saved = event
         ? await eventsApi.update(event.id, updatePayload)
         : await eventsApi.create({
             ...updatePayload,
             seatsAvailable: seats,
           } as EventInput);
+
+      if (imageFile) {
+        saved = await eventsApi.uploadImage(saved.id, imageFile);
+      } else if (removePoster && event?.imageUrl) {
+        saved = await eventsApi.removeImage(saved.id);
+      }
 
       toast(
         event ? 'Event details updated.' : 'New event added to the catalogue.',
@@ -137,6 +190,9 @@ export const EventFormModal = ({
       setSubmitting(false);
     }
   };
+
+  const posterPreview =
+    imagePreview || (!removePoster ? event?.imageUrl ?? '' : '');
 
   return (
     <Modal
@@ -180,6 +236,19 @@ export const EventFormModal = ({
             />
           </label>
         </div>
+
+        <label className="block">
+          <span className="field-label flex items-center gap-1.5">
+            <Mic2 className="h-3.5 w-3.5 text-brand" /> Artist / performer
+          </span>
+          <input
+            value={artist}
+            onChange={(inputEvent) => setArtist(inputEvent.target.value)}
+            className="field-input"
+            placeholder="DJ Astra & Friends"
+            maxLength={120}
+          />
+        </label>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
@@ -278,6 +347,71 @@ export const EventFormModal = ({
               </span>
             )}
           </label>
+        </div>
+
+        <div className="rounded-2xl border-2 border-dashed border-ink/20 bg-cream/60 p-4">
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <div className="h-32 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-ink/15 bg-white">
+              {posterPreview ? (
+                <img
+                  src={posterPreview}
+                  alt={event ? `${event.name} poster` : 'Poster preview'}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span className="grid h-full place-items-center px-2 text-center text-[10px] font-bold text-ink/35">
+                  No poster yet
+                </span>
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <span className="field-label flex items-center gap-1.5">
+                <ImagePlus className="h-3.5 w-3.5 text-brand" /> Poster image
+              </span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={handleImageChange}
+                className="block w-full cursor-pointer text-xs font-semibold text-ink/60 file:mr-3 file:cursor-pointer file:rounded-full file:border-2 file:border-ink file:bg-sun file:px-3 file:py-1.5 file:text-xs file:font-extrabold file:text-ink hover:file:bg-sun-deep"
+              />
+              <p className="mt-1.5 text-[11px] font-medium text-ink-muted">
+                Portrait posters (2:3) look best. JPEG, PNG, WebP or GIF up to 5 MB.
+              </p>
+
+              {imagePreview ? (
+                <button
+                  type="button"
+                  onClick={clearSelectedImage}
+                  className="mt-2 inline-flex items-center gap-1 text-[11px] font-extrabold text-brand transition hover:text-brand-dark"
+                >
+                  <Undo2 className="h-3.5 w-3.5" /> Undo selection
+                </button>
+              ) : event?.imageUrl ? (
+                removePoster ? (
+                  <button
+                    type="button"
+                    onClick={() => setRemovePoster(false)}
+                    className="mt-2 inline-flex items-center gap-1 text-[11px] font-extrabold text-sage transition hover:text-ink"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" /> Keep current poster
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setRemovePoster(true)}
+                    className="mt-2 inline-flex items-center gap-1 text-[11px] font-extrabold text-brand transition hover:text-brand-dark"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Remove current poster
+                  </button>
+                )
+              ) : null}
+
+              {imageError && (
+                <p className="mt-1.5 text-[11px] font-bold text-brand-dark">{imageError}</p>
+              )}
+            </div>
+          </div>
         </div>
 
         {error && (

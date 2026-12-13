@@ -94,3 +94,53 @@
 - `npm run build` (TypeScript + Vite) passes; backend `npm run typecheck` passes; `npm test` passes 34/34.
 - Verified Home and `/events` in Chrome at 1440px and at an emulated 390px mobile viewport; no horizontal overflow.
 - Confirmed carousel autoplay in-browser via CDP and confirmed the city selector swaps the Trending/Near-you rails (Mumbai â†’ Delhi) and persists the choice in `localStorage`.
+
+## 2026-12-12 (session 04)
+
+### Event posters and admin image upload
+- Prisma: added optional `Event.imageUrl` (VARCHAR 300) via migration `20261212160000_add_event_image`; the event serializer now returns it with every event.
+- Backend upload pipeline (`middleware/upload.ts`): multer disk storage into `backend/public/uploads`, 5 MB limit, JPEG/PNG/WebP/GIF only, UUID filenames, and friendly validation errors.
+- New admin-only endpoints: `POST /api/events/:id/image` (multipart field `image`) and `DELETE /api/events/:id/image`. Replacing or removing a poster deletes the old file; deleting an event deletes its poster; a failed lookup cleans up the just-uploaded file.
+- Static media: `/media` serves `backend/public` (seed posters in `public/images`, runtime uploads in `public/uploads`, gitignored). Helmet's cross-origin resource policy is relaxed so the Vite frontend can load posters.
+- Seed: nine real portrait posters stored in `backend/public/images` and attached to the seeded events; any event without a poster falls back to the generated category artwork.
+- Frontend: new `EventPoster` component (image, with graceful fallback to `CategoryArtwork` on missing/failed URLs), used by `PosterEventCard`, the booking modal and My Bookings.
+- The `/events` page now uses the same `PosterEventCard` grid as the home carousel (2:3 posters, up to 5 columns at xl) with matching skeletons; the old landscape `EventCard` was removed.
+- Admin: the event form gained a poster picker with live preview, client-side type/size checks, "undo selection" and "remove current poster"; create/update then uploads the file. Catalogue rows show poster thumbnails.
+- Axios: removed the hard-coded JSON `Content-Type` so FormData uploads get a proper multipart boundary; Vite now proxies `/media` to the API.
+
+### Verification
+- Backend tests 40/40 (6 new poster tests covering upload + public serving, replace, remove, validation/authorization, delete cleanup and unknown events); uploads are cleaned between tests.
+- Backend `npm run typecheck` / `npm run build` and frontend `npm run build` pass.
+- Browser check with headless Chrome (puppeteer-core): `/events` renders all nine seeded posters, the admin table shows thumbnails, and an event created through the admin modal with a poster persisted after reload (then deleted).
+- Dev DB reseeded; dev servers restarted (API :5000, Vite :5173).
+## 2026-12-13 (session 04 continued)
+
+### Events page hero + carousel results
+- `/events` now opens with the same warm-yellow gradient hero as the home page (`hero-sun`), with the ticket/megaphone doodles, a centered title and the search pill inside it, plus the crowd silhouette at the bottom.
+- Results moved from a poster grid to the shared `EventCarousel` rail: same poster cards, arrows and skeletons as home. It auto-advances on the default list, stops once a search/category filter is applied, and shows the result count plus "Clear filters" in the header.
+- `EventCarousel` gained `showSeeAll` and an `actions` slot so pages can reuse it for result rails without the "See all" link.
+- Verified with headless Chrome: search for "comedy" narrows the rail to one event, clearing restores all 11, no console errors and no horizontal overflow at 390px.
+
+## 2026-12-13
+
+### Multi-step booking flow (details ? seats ? payment ? confirmation)
+- New `BookingFlow` replaces `BookingModal` on the home and events pages.
+- Details: large poster, artist, long date, showtime, venue/city, price/seats, category blurb, "Book tickets". Guests can open it, but pressing "Book tickets" shows a toast and redirects to `/login` with the return path; seat selection stays gated. The page-level auth check in `handleBook` was removed so the details window is public.
+- Seats: animated BookMyShow-style auditorium (stage arc, rows A–L, numbered seats, legend, deterministic "already booked" seats, 240-seat max grid), click-to-toggle plus -/+ quantity controls capped at 10, live total, and a sticky summary card.
+- Payment: UPI/card choice (demo only), order summary and pay button; creates the booking through the existing `POST /bookings` API.
+- Confirmation: booking reference, status, venue, seats, date/time and amount, with links back to browsing or My Bookings.
+- Backend: optional `Event.artist` (migration `20261213090000_add_event_artist`), accepted on create/update (empty values clear it) and included in every serialized event; artists seeded for all nine events. The admin event form gained an "Artist / performer" input.
+- Verified: backend 40/40 tests, typecheck/build clean; frontend build clean; headless Chrome walked guest ? login ? seats A1/A2 ? payment ? confirmation, then cancelled the booking to restore seats.
+
+## 2026-12-13 (session 05)
+
+### Verification, documentation and submission prep
+- Ran the app end-to-end against the live API: register, login, list events, book two tickets (201), list my bookings, cancel (200, status CANCELLED), admin login, create event (201), add seats (200), update (200), delete (200), and confirmed a normal user gets 403 on admin create. Duplicate-code and quantity rules were re-checked through the schemas.
+- Backend suite: 40/40 passing; coverage 90.7% statements / 68.9% branches / 96.3% functions / 90.6% lines. 
+pm run typecheck clean. Frontend 
+pm run build clean.
+- Wrote the root README.md: project overview, features, tech stack, structure, full setup (backend + frontend), env vars, seeded test accounts, API reference table, business rules, testing commands, the mandatory **My AI Usage** section, and embedded screenshots.
+- Added TEST-REPORT.md with the run summary, reproduction commands, per-file test areas and the coverage table.
+- Captured eight screenshots in docs/screenshots (home, events, login, register, booking details, seat map, my bookings, admin) using headless Chrome, driving authenticated screens over the DevTools Protocol.
+- Exported the raw AI transcripts for all five project sessions to prompts/raw/*.json via opencode session export --sanitize (credentials redacted, JSON validated).
+- Confirmed .env / .env.test are ignored and no secrets are tracked; removed a temporary PDF text extraction.

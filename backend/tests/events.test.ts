@@ -1,13 +1,48 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { readdir, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
 import { app } from '../src/app';
 import { prisma } from '../src/config/database';
 import { Role } from '../src/generated/prisma/enums';
+import { UPLOADS_DIR } from '../src/middleware/upload';
 import {
   createTestEvent,
   createTestUser,
   futureEventInput,
 } from './helpers';
+
+// Smallest valid PNG (1x1) used to exercise the upload pipeline.
+const PNG_BYTES = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+const uploadTestImage = (
+  id: string,
+  token: string,
+  options: { buffer?: Buffer; filename?: string; contentType?: string } = {},
+) =>
+  request(app)
+    .post(`/api/events/${id}/image`)
+    .set('Authorization', `Bearer ${token}`)
+    .attach('image', options.buffer ?? PNG_BYTES, {
+      filename: options.filename ?? 'poster.png',
+      contentType: options.contentType ?? 'image/png',
+    });
+
+const storedFilename = (imageUrl: string) => path.join(UPLOADS_DIR, path.basename(imageUrl));
+
+// Uploads are real files on disk; clear them between tests so runs stay clean.
+afterEach(async () => {
+  const files = await readdir(UPLOADS_DIR);
+  await Promise.all(
+    files
+      .filter((file) => file !== '.gitkeep')
+      .map((file) => rm(path.join(UPLOADS_DIR, file), { force: true })),
+  );
+});
 
 const api = request(app);
 
@@ -137,6 +172,7 @@ describe('Events', () => {
     expect(response.body.data).toMatchObject({
       code: 'CONF-2026',
       name: 'Future Conference',
+      artist: 'Future Collective',
       venue: 'Convention Hall',
       ticketPrice: 1250,
       seatsAvailable: 100,
@@ -287,5 +323,96 @@ describe('Events', () => {
     expect(deleted.status).toBe(200);
     expect(missing.status).toBe(404);
     expect(await prisma.event.count()).toBe(0);
+  });
+
+  it('lets admins upload an event poster that is served publicly', async () => {
+    const admin = await createTestUser(Role.ADMIN);
+    const event = await createTestEvent();
+
+    const response = await uploadTestImage(event.id, admin.token);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.imageUrl).toMatch(/^\/media\/uploads\/[\w-]+\.png$/);
+    expect(existsSync(storedFilename(response.body.data.imageUrl))).toBe(true);
+
+    const stored = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(stored.imageUrl).toBe(response.body.data.imageUrl);
+
+    const served = await request(app).get(response.body.data.imageUrl);
+    expect(served.status).toBe(200);
+    expect(served.headers['content-type']).toContain('image/png');
+  });
+
+  it('replaces the previous poster file when a new poster is uploaded', async () => {
+    const admin = await createTestUser(Role.ADMIN);
+    const event = await createTestEvent();
+
+    const first = await uploadTestImage(event.id, admin.token);
+    const second = await uploadTestImage(event.id, admin.token);
+
+    expect(second.status).toBe(200);
+    expect(second.body.data.imageUrl).not.toBe(first.body.data.imageUrl);
+    expect(existsSync(storedFilename(first.body.data.imageUrl))).toBe(false);
+    expect(existsSync(storedFilename(second.body.data.imageUrl))).toBe(true);
+  });
+
+  it('lets admins remove an event poster and deletes the file', async () => {
+    const admin = await createTestUser(Role.ADMIN);
+    const event = await createTestEvent();
+    const uploaded = await uploadTestImage(event.id, admin.token);
+
+    const response = await api
+      .delete(`/api/events/${event.id}/image`)
+      .set('Authorization', `Bearer ${admin.token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.imageUrl).toBeNull();
+    expect(existsSync(storedFilename(uploaded.body.data.imageUrl))).toBe(false);
+  });
+
+  it('validates poster uploads and protects the poster endpoints', async () => {
+    const admin = await createTestUser(Role.ADMIN);
+    const user = await createTestUser();
+    const event = await createTestEvent();
+
+    const wrongType = await uploadTestImage(event.id, admin.token, {
+      filename: 'notes.txt',
+      contentType: 'text/plain',
+    });
+    const missingFile = await api
+      .post(`/api/events/${event.id}/image`)
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send({});
+    const forbidden = await uploadTestImage(event.id, user.token);
+    const anonymous = await uploadTestImage(event.id, 'not-a-token');
+
+    expect(wrongType.status).toBe(400);
+    expect(missingFile.status).toBe(400);
+    expect(forbidden.status).toBe(403);
+    expect(anonymous.status).toBe(401);
+  });
+
+  it('removes the uploaded poster when its event is deleted', async () => {
+    const admin = await createTestUser(Role.ADMIN);
+    const event = await createTestEvent();
+    const uploaded = await uploadTestImage(event.id, admin.token);
+
+    await api
+      .delete(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${admin.token}`)
+      .expect(200);
+
+    expect(existsSync(storedFilename(uploaded.body.data.imageUrl))).toBe(false);
+  });
+
+  it('rejects posters for unknown events without leaving files behind', async () => {
+    const admin = await createTestUser(Role.ADMIN);
+
+    const response = await uploadTestImage(
+      '11111111-1111-4111-8111-111111111111',
+      admin.token,
+    );
+
+    expect(response.status).toBe(404);
   });
 });
