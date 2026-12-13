@@ -130,11 +130,12 @@ the whole tree committed. The only optional item left is a live deployment.
       are committed with the AI co-author trailer.
 - [x] Export the session-06 transcript to `prompts/raw/` (`--sanitize`, valid JSON, no secrets).
 - [ ] (Optional) Deploy to a live host for brownie points.
-- [ ] **Render + Railway**: backend is live on Render against a Railway Postgres, but the
+- [x] **Render + Railway**: backend is live on Render against a Railway Postgres, but the
       Railway DB had no tables. Fixed in-repo: `prisma` moved to dependencies, `start:prod`
       runs `prisma migrate deploy`, `render.yaml` added, README deployment section written.
-      Remaining: commit + push, then redeploy on Render (or run `npx prisma migrate deploy`
-      once against the Railway public URL) and seed demo data.
+      Committed and pushed to `origin/dev` (`027fdd5`). Remaining (optional): redeploy on
+      Render (or run `npx prisma migrate deploy` once against the Railway public URL) and seed
+      demo data.
 
 ---
 
