@@ -25,12 +25,13 @@ import type { LucideIcon } from 'lucide-react';
 import { getApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/services';
 import { AddSeatsModal } from '../components/AddSeatsModal';
+import { BookingFlow } from '../components/BookingFlow';
 import { EventFormModal } from '../components/EventFormModal';
 import { Modal } from '../components/Modal';
 import { PageLoader, Spinner } from '../components/Spinner';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import type { Event } from '../types';
+import type { Booking, Event } from '../types';
 import {
   formatDateTime,
   formatPrice,
@@ -71,6 +72,7 @@ export const AdminPage = () => {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Event | null>(null);
   const [seatTarget, setSeatTarget] = useState<Event | null>(null);
+  const [bookingTarget, setBookingTarget] = useState<Event | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Event | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -145,6 +147,10 @@ export const AdminPage = () => {
         : [...current, saved];
       return sortByDate(next);
     });
+  };
+
+  const handleBooked = (booking: Booking) => {
+    handleSaved(booking.event);
   };
 
   const handleDelete = async () => {
@@ -353,6 +359,16 @@ export const AdminPage = () => {
                           <div className="flex items-center justify-end gap-1">
                             <button
                               type="button"
+                              onClick={() => setBookingTarget(event)}
+                              disabled={event.seatsAvailable === 0}
+                              className="grid h-9 w-9 place-items-center rounded-full text-sun-deep transition hover:bg-sun-soft disabled:pointer-events-none disabled:opacity-35"
+                              title="Book tickets for yourself"
+                              aria-label={`Book tickets for ${event.name}`}
+                            >
+                              <Ticket className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => {
                                 setEditing(event);
                                 setFormOpen(true);
@@ -444,7 +460,15 @@ export const AdminPage = () => {
                       </div>
                     </div>
 
-                    <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setBookingTarget(event)}
+                        disabled={event.seatsAvailable === 0}
+                        className="btn-secondary px-3 py-2 text-xs text-sun-deep disabled:pointer-events-none disabled:opacity-40"
+                      >
+                        <Ticket className="h-3.5 w-3.5" /> Book
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -502,6 +526,12 @@ export const AdminPage = () => {
         event={seatTarget}
         onClose={() => setSeatTarget(null)}
         onSaved={handleSaved}
+      />
+
+      <BookingFlow
+        event={bookingTarget}
+        onClose={() => setBookingTarget(null)}
+        onBooked={handleBooked}
       />
 
       <Modal

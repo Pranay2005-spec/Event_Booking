@@ -35,6 +35,32 @@ describe('Ticket bookings', () => {
     expect(storedEvent.seatsAvailable).toBe(17);
   });
 
+  it('lets an admin book tickets for themselves', async () => {
+    const admin = await createTestUser(Role.ADMIN);
+    const event = await createTestEvent({ seatsAvailable: 5, ticketPrice: 400 });
+
+    const response = await api
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${admin.token}`)
+      .send({ tickets: 1 });
+
+    expect(response.status).toBe(201);
+    expect(response.body.data).toMatchObject({
+      tickets: 1,
+      totalPrice: 400,
+      status: 'CONFIRMED',
+      userId: admin.id,
+    });
+    expect(response.body.data.event.seatsAvailable).toBe(4);
+
+    const mine = await api
+      .get('/api/bookings/me')
+      .set('Authorization', `Bearer ${admin.token}`);
+
+    expect(mine.status).toBe(200);
+    expect(mine.body.data).toHaveLength(1);
+  });
+
   it('stores the price at booking time', async () => {
     const user = await createTestUser();
     const event = await createTestEvent({ ticketPrice: 500 });

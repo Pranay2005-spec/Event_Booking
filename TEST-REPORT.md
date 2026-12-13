@@ -11,7 +11,7 @@
 | Metric | Result |
 |--------|--------|
 | Test files | **4 passed** |
-| Tests | **40 passed / 40** (0 failed, 0 skipped) |
+| Tests | **41 passed / 41** (0 failed, 0 skipped) |
 | Statements | **90.70%** (322 / 355) |
 | Branches | **68.92%** (122 / 177) |
 | Functions | **96.34%** (79 / 82) |
@@ -47,7 +47,7 @@ automatically and runs a global setup that applies migrations before the suite.
 |------|------|
 | `backend/tests/auth.test.ts` | Registration, login, token handling, validation, duplicate email |
 | `backend/tests/events.test.ts` | Listing, search/filtering, admin CRUD, add seats, authorization, poster upload/remove |
-| `backend/tests/bookings.test.ts` | Booking, seat decrement, ordering, cancellation, seat restore, ownership rules |
+| `backend/tests/bookings.test.ts` | Booking, seat decrement, ordering, cancellation, seat restore, ownership rules, admin self-booking |
 | `backend/tests/app.test.ts` | App wiring, error handling, 404s, security headers |
 
 ---

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   CalendarRange,
   ChevronDown,
@@ -37,9 +38,7 @@ interface SearchFiltersProps {
   onSubmit: () => void;
   onReset: () => void;
   loading?: boolean;
-  cities?: string[];
-  city?: string;
-  onCityChange?: (city: string) => void;
+  locationSlot?: ReactNode;
 }
 
 const countActive = (filters: FilterFormState) =>
@@ -51,9 +50,7 @@ export const SearchFilters = ({
   onSubmit,
   onReset,
   loading = false,
-  cities = [],
-  city,
-  onCityChange,
+  locationSlot,
 }: SearchFiltersProps) => {
   const [advanced, setAdvanced] = useState(false);
   const activeCount = countActive(value);
@@ -73,24 +70,9 @@ export const SearchFilters = ({
     >
       <div className="rounded-[1.6rem] border-2 border-ink bg-white p-2 shadow-[5px_6px_0_#1a1712] sm:rounded-full">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          {onCityChange && (
+          {locationSlot && (
             <>
-              <label className="flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 sm:w-44">
-                <MapPin className="h-4 w-4 shrink-0 text-brand" />
-                <select
-                  value={city ?? ''}
-                  onChange={(event) => onCityChange(event.target.value)}
-                  className="min-w-0 flex-1 bg-transparent text-sm font-extrabold text-ink outline-none"
-                  aria-label="Choose city"
-                  title="Choose a city to see shows near you"
-                >
-                  {cities.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {locationSlot}
 
               <span className="hidden h-8 w-px bg-ink/10 sm:block" aria-hidden="true" />
             </>

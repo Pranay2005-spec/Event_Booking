@@ -24,9 +24,13 @@ delete events, upload posters, and add seats.
 |-------------|--------------|
 | ![My bookings](docs/screenshots/my-bookings.png) | ![Admin](docs/screenshots/admin.png) |
 
-| Login | Register |
-|-------|----------|
-| ![Login](docs/screenshots/login.png) | ![Register](docs/screenshots/register.png) |
+| Nearby map (Leaflet) | Login |
+|----------------------|-------|
+| ![Nearby map](docs/screenshots/nearby-map.png) | ![Login](docs/screenshots/login.png) |
+
+| Register |
+|----------|
+| ![Register](docs/screenshots/register.png) |
 
 ---
 
@@ -40,6 +44,7 @@ delete events, upload posters, and add seats.
   `/media`; the old file is cleaned up when replaced or removed.
 - **Bookings**: atomic seat reservation, per-user booking list, and cancellation that restores
   seats. A user can only cancel their own booking, only before the event starts, and never twice.
+  Admins can book tickets for themselves just like any other signed-in account.
 - **Validation & safety**: Zod request schemas, centralized error handling, Helmet, CORS and rate
   limiting.
 - **Seeded demo data**: an admin, a demo user, and eleven events spread across five cities with
@@ -49,13 +54,25 @@ delete events, upload posters, and add seats.
 - React 19 + TypeScript + Tailwind 4 SPA built with Vite.
 - Warm, playful design system (Manrope display type, Caveat accents, sticker shadows, hand-drawn
   inline SVG doodles) with a responsive layout — side rail on desktop, floating dock on mobile.
-- Home and `/events` browse pages with a city picker, category shortcuts, live search and an
+- Home and `/events` browse pages with a searchable location picker covering **all 28 states and
+  8 union territories of India** (plus 100+ cities), category shortcuts, live search and an
   auto-playing poster carousel.
+- The events page keeps its category filter as a scrollable chip rail **inside the results
+  carousel**, so switching between concerts, theatre, sports, food, conferences, workshops and
+  business events never leaves the line-up.
+- A **Leaflet / OpenStreetMap** nearby map with event pins, a selected-event preview card and
+  one-click booking, plus **use my current location** (browser geolocation mapped to the nearest
+  Indian city).
+- Two-step login (email → password) with remembered email, Caps Lock warning, show/hide password
+  and one-click demo accounts.
+- Sign-out always asks for confirmation before clearing the session.
 - Four-step booking flow: **details → seats → payment → confirmation**, including a BookMyShow-style
   auditorium seat map, quantity controls (up to 10), demo UPI/card checkout and a booking receipt.
 - Guests can read full event details; selecting seats requires sign-in.
-- My Bookings ticket wallet with cancellation.
-- Admin studio for event CRUD, poster upload, and adding seats.
+- My Bookings ticket wallet with compact ticket cards (poster, status, date, venue, seats and
+  amount in one glance) and cancellation.
+- Admin studio for event CRUD, poster upload, adding seats — and booking tickets directly from the
+  catalogue.
 - Client-side route guards (`ProtectedRoute`, `AdminRoute`) backed by server-side role checks.
 
 ---
@@ -69,7 +86,8 @@ delete events, upload posters, and add seats.
 | Auth | JWT (`jsonwebtoken`), bcryptjs |
 | Validation | Zod |
 | Testing | Vitest, Supertest |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router 7, Axios |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router 7, Axios, Leaflet |
+| Maps | Leaflet 1.9 + OpenStreetMap tiles |
 | Uploads | Multer |
 
 ---
@@ -223,7 +241,7 @@ as `event_ticket_booking_test`. `vitest.config.mts` loads it automatically.
 
 **Latest results** (full report: [`TEST-REPORT.md`](TEST-REPORT.md)):
 
-- **40 / 40 tests passing** across 4 files (`auth`, `events`, `bookings`, `app`).
+- **41 / 41 tests passing** across 4 files (`auth`, `events`, `bookings`, `app`).
 - **Coverage:** 90.7% statements, 68.9% branches, 96.3% functions, 90.6% lines.
 
 Frontend verification:

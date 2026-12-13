@@ -41,7 +41,7 @@ Update these files before finishing any work:
 ```bash
 # backend
 cd backend && npm run dev        # API on http://localhost:5000
-cd backend && npm test           # 33 tests
+cd backend && npm test           # 41 tests
 cd backend && npm run typecheck
 cd backend && npm run db:seed
 

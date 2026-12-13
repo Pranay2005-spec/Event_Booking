@@ -1,8 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Sparkles,
-  Ticket,
-} from 'lucide-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { MapPin, Sparkles, Ticket } from 'lucide-react';
 import { getApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/services';
 import { BookingFlow } from '../components/BookingFlow';
@@ -16,6 +13,7 @@ import {
   TicketDoodle,
 } from '../components/Doodles';
 import { EventCarousel } from '../components/EventCarousel';
+import { LocationPicker } from '../components/LocationPicker';
 import {
   emptyFilters,
   SearchFilters,
@@ -25,6 +23,15 @@ import { Spinner } from '../components/Spinner';
 import { useToast } from '../context/ToastContext';
 import type { Booking, Event, EventFilters } from '../types';
 import { toIsoDate } from '../utils/format';
+import {
+  ALL_CITIES,
+  ALL_INDIA,
+  locationLabel,
+  persistLocation,
+  readSavedLocation,
+  stateForCity,
+  type EventLocation,
+} from '../utils/india';
 
 const toApiFilters = (form: FilterFormState): EventFilters => {
   const filters: EventFilters = {};
@@ -43,8 +50,9 @@ const toApiFilters = (form: FilterFormState): EventFilters => {
   return filters;
 };
 
-const ALL_CITIES = 'All cities';
-const CITY_STORAGE_KEY = 'eventhub:city';
+const NearbyMap = lazy(() =>
+  import('../components/NearbyMap').then((module) => ({ default: module.NearbyMap })),
+);
 
 export const HomePage = () => {
   const { toast } = useToast();
@@ -52,9 +60,7 @@ export const HomePage = () => {
   const [events, setEvents] = useState<Event[]>([]);
   const [allEvents, setAllEvents] = useState<Event[]>([]);
   const [filters, setFilters] = useState<FilterFormState>(emptyFilters);
-  const [city, setCity] = useState(
-    () => window.localStorage.getItem(CITY_STORAGE_KEY) ?? 'Mumbai',
-  );
+  const [location, setLocation] = useState<EventLocation>(() => readSavedLocation());
   const [selected, setSelected] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -109,37 +115,20 @@ export const HomePage = () => {
     void loadEvents(emptyFilters);
   };
 
-  const cityOptions = useMemo(
-    () => [
-      ALL_CITIES,
-      ...Array.from(
-        new Set(
-          allEvents
-            .map((event) => event.city?.trim())
-            .filter((value): value is string => Boolean(value)),
-        ),
-      ).sort(),
-    ],
-    [allEvents],
-  );
-
-  // Keep the saved city valid whenever the live line-up changes.
   useEffect(() => {
-    window.localStorage.setItem(CITY_STORAGE_KEY, city);
-  }, [city]);
+    persistLocation(location);
+  }, [location]);
 
-  useEffect(() => {
-    if (allEvents.length === 0) return;
-    if (city !== ALL_CITIES && !cityOptions.includes(city)) {
-      setCity(cityOptions.includes('Mumbai') ? 'Mumbai' : cityOptions[1] ?? ALL_CITIES);
-    }
-  }, [allEvents.length, city, cityOptions]);
+  const stateEvents =
+    location.state === ALL_INDIA
+      ? events
+      : events.filter((event) => stateForCity(event.city)?.name === location.state);
 
   const cityEvents =
-    city === ALL_CITIES
-      ? events
-      : events.filter(
-          (event) => event.city?.toLowerCase() === city.toLowerCase(),
+    location.city === ALL_CITIES
+      ? stateEvents
+      : stateEvents.filter(
+          (event) => event.city?.toLowerCase() === location.city.toLowerCase(),
         );
 
   const trendingEvents = [...cityEvents]
@@ -147,7 +136,12 @@ export const HomePage = () => {
     .slice(0, 8);
   const nearYouEvents = cityEvents.slice(0, 8);
 
-  const cityLabel = city === ALL_CITIES ? 'across India' : `in ${city}`;
+  const cityLabel =
+    location.city !== ALL_CITIES
+      ? `in ${location.city}`
+      : location.state !== ALL_INDIA
+        ? `across ${location.state}`
+        : 'across India';
 
   return (
     <>
@@ -192,9 +186,13 @@ export const HomePage = () => {
               onSubmit={handleSearch}
               onReset={handleReset}
               loading={loading}
-              cities={cityOptions}
-              city={city}
-              onCityChange={setCity}
+              locationSlot={
+                <LocationPicker
+                  location={location}
+                  onChange={setLocation}
+                  events={allEvents.length > 0 ? allEvents : events}
+                />
+              }
             />
           </div>
 
@@ -244,33 +242,100 @@ export const HomePage = () => {
             onBook={handleBook}
           />
 
-          {!searched && !loading && cityEvents.length > 0 && (
+          {!searched && !loading && (
             <>
-              <EventCarousel
-                id="trending-events"
-                events={trendingEvents}
-                loading={false}
-                eyebrow="Filling fast"
-                title="Trending events"
-                meta={`The seats everyone is chasing ${cityLabel} right now.`}
-                autoPlay={false}
-                onBook={handleBook}
-              />
+              {cityEvents.length > 0 ? (
+                <EventCarousel
+                  id="trending-events"
+                  events={trendingEvents}
+                  loading={false}
+                  eyebrow="Filling fast"
+                  title="Trending events"
+                  meta={`The seats everyone is chasing ${cityLabel} right now.`}
+                  autoPlay={false}
+                  onBook={handleBook}
+                />
+              ) : (
+                <section className="container-page pt-10 sm:pt-14">
+                  <div className="rounded-[1.75rem] border-2 border-dashed border-ink/25 bg-white/70 px-6 py-12 text-center">
+                    <div className="mx-auto grid h-14 w-14 place-items-center rounded-full border-2 border-ink bg-cream">
+                      <MapPin className="h-6 w-6 text-brand" />
+                    </div>
+                    <h3 className="heading-md mt-4 text-2xl">
+                      Nothing on sale {cityLabel} yet.
+                    </h3>
+                    <p className="mx-auto mt-2 max-w-md text-sm font-semibold leading-6 text-ink/55">
+                      Pick another state or city, or switch back to All of India to
+                      see the full line-up.
+                    </p>
+                    <LocationPicker
+                      location={location}
+                      onChange={setLocation}
+                      events={allEvents.length > 0 ? allEvents : events}
+                      className="mx-auto mt-4 w-fit border-2 border-ink bg-white"
+                    />
+                  </div>
+                </section>
+              )}
 
-              <EventCarousel
-                id="near-you"
-                events={nearYouEvents}
-                loading={false}
-                eyebrow="Close to home"
-                title="Events near you"
-                meta={
-                  city === ALL_CITIES
-                    ? 'Fresh picks from every city we cover.'
-                    : `Shows, gigs and good nights ${cityLabel}.`
-                }
-                autoPlay={false}
-                onBook={handleBook}
-              />
+              <section className="container-page pt-10 sm:pt-14">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                  <div>
+                    <p className="eyebrow">
+                      <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+                      On the map
+                    </p>
+                    <h2 className="heading-lg mt-2">
+                      Events around{' '}
+                      <span className="text-brand">{locationLabel(location)}</span>
+                    </h2>
+                    <p className="mt-2 max-w-xl text-sm font-semibold leading-6 text-ink/55">
+                      A live look at what is happening {cityLabel}. Tap any pin to
+                      preview the show and book your seats.
+                    </p>
+                  </div>
+
+                  <LocationPicker
+                    location={location}
+                    onChange={setLocation}
+                    events={allEvents.length > 0 ? allEvents : events}
+                    className="w-fit border-2 border-ink bg-white shadow-[3px_4px_0_#1a1712]"
+                  />
+                </div>
+
+                <div className="mt-5">
+                  <Suspense
+                    fallback={
+                      <div className="skeleton h-[330px] w-full rounded-[1.5rem] sm:h-[380px]" />
+                    }
+                  >
+                    <NearbyMap
+                      events={cityEvents}
+                      location={location}
+                      onBook={handleBook}
+                    />
+                  </Suspense>
+                </div>
+              </section>
+
+              {cityEvents.length > 0 && (
+                <EventCarousel
+                  id="near-you"
+                  events={nearYouEvents}
+                  loading={false}
+                  eyebrow="Close to home"
+                  title="Events near you"
+                  meta={
+                    location.city !== ALL_CITIES
+                      ? `Shows, gigs and good nights in ${location.city}.`
+                      : location.state !== ALL_INDIA
+                        ? `Shows, gigs and good nights across ${location.state}.`
+                        : 'Fresh picks from every city we cover.'
+                  }
+                  autoPlay={false}
+                  onBook={handleBook}
+                />
+              )}
             </>
           )}
         </>

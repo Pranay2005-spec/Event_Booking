@@ -22,7 +22,6 @@ import {
   formatDateTime,
   formatPrice,
   isPast,
-  seatsLabel,
 } from '../utils/format';
 
 const statusStyles = {
@@ -182,99 +181,102 @@ export const MyBookingsPage = () => {
             {bookings.map((booking) => {
               const confirmed = booking.status === 'CONFIRMED';
               const canCancel = confirmed && !isPast(booking.event.dateTime);
+              const action = canCancel ? (
+                <button
+                  type="button"
+                  onClick={() => setCancelTarget(booking)}
+                  className="shrink-0 rounded-full border-2 border-brand/40 bg-white px-3 py-1.5 text-[11px] font-extrabold text-brand-dark transition hover:border-brand hover:bg-brand hover:text-white"
+                >
+                  Cancel booking
+                </button>
+              ) : (
+                <span className="shrink-0 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-[11px] font-bold text-ink/50">
+                  {confirmed && !canCancel ? 'Event started' : 'Cancelled'}
+                </span>
+              );
 
               return (
                 <article
                   key={booking.id}
-                  className={`grid overflow-hidden rounded-[1.75rem] border-2 bg-white transition md:grid-cols-[220px_1fr] ${
+                  className={`overflow-hidden rounded-[1.5rem] border-2 bg-white transition ${
                     confirmed
-                      ? 'border-ink shadow-[4px_5px_0_#1a1712]'
-                      : 'border-ink/15 opacity-80'
+                      ? 'border-ink shadow-[3px_4px_0_#1a1712]'
+                      : 'border-ink/15 bg-white/70'
                   }`}
                 >
-                  <EventPoster
-                    event={booking.event}
-                    className="min-h-[150px] w-full border-b-2 border-dashed border-ink/20 md:min-h-full md:border-b-0 md:border-r-2"
-                    compact
-                  />
+                  <div className="flex items-stretch gap-3 p-3 sm:gap-4 sm:p-4">
+                    <EventPoster
+                      event={booking.event}
+                      className="h-[104px] w-[86px] shrink-0 rounded-xl border-2 border-ink/10 sm:h-[128px] sm:w-[108px] md:h-[136px] md:w-[136px]"
+                      compact
+                    />
 
-                  <div className="flex flex-col gap-4 p-5 sm:p-6">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={`rounded-full border-2 px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.12em] ${statusStyles[booking.status]}`}
-                          >
-                            {booking.status}
-                          </span>
-                          <span className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink/40">
-                            Booking #{booking.id.slice(0, 8).toUpperCase()}
-                          </span>
-                        </div>
-                        <h2 className="mt-2 text-2xl font-extrabold leading-tight tracking-[-0.03em] text-ink">
-                          {booking.event.name}
-                        </h2>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`rounded-full border-2 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-[0.1em] ${statusStyles[booking.status]}`}
+                        >
+                          {booking.status}
+                        </span>
+                        <span className="truncate text-[9px] font-extrabold uppercase tracking-[0.08em] text-ink/40">
+                          #{booking.id.slice(0, 8).toUpperCase()}
+                        </span>
+
+                        <span className="ml-auto shrink-0 text-right text-sm font-extrabold leading-tight text-ink md:hidden">
+                          {formatPrice(booking.totalPrice)}
+                        </span>
                       </div>
 
+                      <h2 className="mt-1 line-clamp-2 text-[15px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-lg md:text-2xl">
+                        {booking.event.name}
+                      </h2>
+
+                      <div className="mt-auto grid gap-x-6 gap-y-0.5 pt-2 text-[11px] font-semibold text-ink/55 sm:text-xs md:max-w-[560px] md:grid-cols-2">
+                        <p className="flex min-w-0 items-center gap-1.5">
+                          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-brand" />
+                          <span className="truncate">{formatDateTime(booking.event.dateTime)}</span>
+                        </p>
+                        <p className="flex min-w-0 items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-brand" />
+                          <span className="truncate">
+                            {booking.event.venue} · {booking.event.city}
+                          </span>
+                        </p>
+                        <p className="flex items-center gap-1.5">
+                          <Ticket className="h-3.5 w-3.5 shrink-0 text-brand" />
+                          {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="hidden w-[158px] shrink-0 flex-col items-end justify-between border-l-2 border-dashed border-ink/10 pl-4 md:flex">
                       <div className="text-right">
-                        <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-ink/45">
+                        <p className="text-[8px] font-extrabold uppercase tracking-[0.1em] text-ink/40">
                           Paid
                         </p>
-                        <p className="text-xl font-extrabold text-ink">
+                        <p className="text-xl font-extrabold leading-tight text-ink">
                           {formatPrice(booking.totalPrice)}
                         </p>
                       </div>
-                    </div>
 
-                    <div className="grid gap-2 text-sm font-semibold text-ink/60 sm:grid-cols-2 lg:grid-cols-3">
-                      <p className="flex items-center gap-2">
-                        <CalendarDays className="h-4 w-4 text-brand" />
-                        {formatDateTime(booking.event.dateTime)}
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-brand" />
-                        <span className="truncate">{booking.event.venue}</span>
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <Ticket className="h-4 w-4 text-brand" />
-                        {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''}
-                      </p>
-                    </div>
-
-                    <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t-2 border-dashed border-ink/10 pt-4">
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-bold text-ink/50">
-                        <span className="flex items-center gap-1.5">
-                          <Clock3 className="h-3.5 w-3.5" />
+                      <div className="flex flex-col items-end gap-1.5">
+                        {action}
+                        <span className="max-w-[140px] text-right text-[9px] font-bold leading-tight text-ink/40">
                           Booked {formatDateTime(booking.bookedAt)}
                         </span>
-                        {confirmed && (
-                          <span className="flex items-center gap-1.5 text-sage">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            {seatsLabel(booking.event.seatsAvailable)}
-                          </span>
-                        )}
-                        {!confirmed && booking.cancelledAt && (
-                          <span className="flex items-center gap-1.5">
-                            <XCircle className="h-3.5 w-3.5" />
-                            Cancelled {formatDateTime(booking.cancelledAt)}
-                          </span>
-                        )}
                       </div>
-
-                      {canCancel ? (
-                        <button
-                          type="button"
-                          onClick={() => setCancelTarget(booking)}
-                          className="rounded-full border-2 border-brand/40 bg-brand-soft px-4 py-2 text-xs font-extrabold text-brand-dark transition hover:border-brand hover:bg-brand hover:text-white"
-                        >
-                          Cancel booking
-                        </button>
-                      ) : (
-                        <span className="rounded-full border border-ink/10 bg-cream px-4 py-2 text-xs font-bold text-ink/50">
-                          {confirmed ? 'Event started' : 'Cancelled'}
-                        </span>
-                      )}
                     </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 border-t-2 border-dashed border-ink/10 bg-cream/40 px-3 py-2 md:hidden">
+                    <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold text-ink/45">
+                      <Clock3 className="h-3 w-3 shrink-0" />
+                      <span className="truncate">
+                        Booked {formatDateTime(booking.bookedAt)}
+                      </span>
+                    </span>
+
+                    {action}
                   </div>
                 </article>
               );

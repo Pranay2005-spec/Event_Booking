@@ -152,3 +152,33 @@ pm run build clean.
 - Added `render.yaml` blueprint (root `backend`, build `npm install && npm run build`, start `npm run start:prod`, health check `/api/events`, secrets synced from the dashboard).
 - Documented Render + Railway setup in the README, including the one-time `npx prisma migrate deploy` / `npm run db:seed` command against the Railway public URL and the `?sslmode=require` note.
 - Verified locally: `npm install` regenerated the client, `npm run db:deploy` reports no pending migrations, `npm run build` passes.
+
+## 2026-12-13 (session 06)
+
+### Login flow + sign-out confirmation
+- Rebuilt `LoginPage` as a two-step flow: email first (with live validation), then password on a second card; a step indicator shows progress and the email step collapses into an "Signing in as ... / Change" chip.
+- Added remembered email in `localStorage` (`eventhub:last-email`), Caps Lock detection, show/hide password, inline error alerts and one-click demo sign-in for the seeded user/admin accounts.
+- Direct logins now land on Home (or the requested `from` path) for every role, so admins can start booking immediately; `/admin` remains in the side rail.
+- Sign-out in `TopBar` now opens a confirmation modal with the account summary and "Stay signed in" / "Yes, sign out" actions before clearing the session and returning Home.
+
+### Admin self-booking
+- Confirmed the API already lets any authenticated account book (`POST /events/:id/book` is auth-only, no role gate) and added a regression test: an admin can create a booking and see it in `/bookings/me`.
+- Added a Book action to every row/card in the admin catalogue that opens the standard `BookingFlow`; the list refreshes with the new seat count after confirmation.
+
+### Leaflet nearby map + India location picker
+- Installed `leaflet` + `@types/leaflet`.
+- New `utils/india.ts`: all 28 states and 8 union territories with capitals/major cities and coordinates (100+ cities), aliases (Bangalore/Bombay/Madras/…), haversine distance, nearest-city lookup, event-city ? state mapping and persisted location helpers.
+- New `LocationPicker` modal: searchable state list with event counts, city chips for the selected state, "All of India", and "Use my current location" (browser geolocation snapped to the nearest covered city). The choice persists in `localStorage` and is shared by Home and `/events`.
+- New lazy-loaded `NearbyMap` (Leaflet + OpenStreetMap): fanned-out event pins with tooltips, fly-to on location change, a selected-event preview card with poster/date/price and a Book button, plus an empty state. Leaflet ships in its own chunk (main bundle stays under 500 kB).
+- Home gained an "On the map" section and location-aware Trending/Near-you rails; `/events` filters its carousel by the same location and offers "Search all of India" when a state has no matches.
+- Styled Leaflet controls, tooltips and pins to match the sticker design; added the map screenshot to `docs/screenshots/nearby-map.png` and refreshed `login.png`.
+
+### Verification
+- Backend: **41/41 tests** (new admin-booking test), coverage 90.7% statements / 68.9% branches / 96.3% functions / 90.6% lines, `tsc --noEmit` clean.
+- Frontend: `npm run build` clean; Leaflet split into `NearbyMap` chunk.
+- Headless Chrome smoke test: login email ? password step, demo admin sign-in, map renders (11 pins / 5 cities), pin selection card, state/city selection (Maharashtra ? Pune), logout confirmation (stay + confirm), and admin catalogue ? booking flow. Updated README/TEST-REPORT counts to 41.
+
+### Events + wallet polish
+- Events page: replaced the wrapped 2-row category circle grid with a `CategoryRail` — a horizontally scrolling chip strip (All events + 7 categories with short labels) rendered inside the results `EventCarousel` via a new `categories` slot, and above the empty/error panels so filtering stays available. Added `short` labels to `utils/categories.ts`.
+- My Bookings: rebuilt the booking card as a compact horizontal ticket for every breakpoint — poster thumbnail (86×104 on mobile, 136×136 on desktop), status + booking ref, title, date/venue/tickets, paid amount, and a footer (mobile) or right-hand rail (desktop) for the cancel action. Mobile card height dropped from ~890px to ~180px.
+- Refreshed `docs/screenshots/events.png`, `my-bookings.png` and `admin.png`; verified 390px mobile layouts for events, bookings, admin and home in headless Chrome.

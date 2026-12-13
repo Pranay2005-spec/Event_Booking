@@ -15,6 +15,7 @@ interface EventCarouselProps {
   autoPlay?: boolean;
   showSeeAll?: boolean;
   actions?: ReactNode;
+  categories?: ReactNode;
   onBook: (event: Event) => void;
 }
 
@@ -33,6 +34,7 @@ export const EventCarousel = ({
   autoPlay = true,
   showSeeAll = true,
   actions,
+  categories,
   onBook,
 }: EventCarouselProps) => {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -122,6 +124,8 @@ export const EventCarousel = ({
           )}
         </div>
       </div>
+
+      {categories && <div className="mt-4">{categories}</div>}
 
       <div
         className="relative mt-5"
