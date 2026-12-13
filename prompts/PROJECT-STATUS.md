@@ -36,7 +36,7 @@ the whole tree committed. The only optional item left is a live deployment.
 ### Backend
 - Prisma models: `User`, `Event`, `Booking`; enums `Role`, `BookingStatus`.
 - Indexes for discovery/lookups; DB-level checks on seats, price, quantity, date order.
-- Deterministic seed: admin, demo user, nine events across five cities.
+- Deterministic seed: admin, demo user, eleven events across five cities.
 - JWT auth (register/login/me), bcrypt hashing, role authorization, Zod validation,
   centralized errors, rate limiting, CORS, Helmet.
 - Events: list, search/filter (including city), details, admin create/update/delete, add seats.

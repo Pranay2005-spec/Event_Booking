@@ -28,9 +28,9 @@ delete events, upload posters, and add seats.
 |----------------------|-------|
 | ![Nearby map](docs/screenshots/nearby-map.png) | ![Login](docs/screenshots/login.png) |
 
-| Register |
-|----------|
-| ![Register](docs/screenshots/register.png) |
+| Register | Mobile home |
+|----------|-------------|
+| ![Register](docs/screenshots/register.png) | ![Mobile home](docs/screenshots/home-mobile.png) |
 
 ---
 
