@@ -235,6 +235,61 @@ npm run build          # tsc --noEmit + vite build
 
 ---
 
+## Deployment (Render + Railway)
+
+The backend is designed to run on Render against a Railway PostgreSQL database.
+
+### Railway (database)
+
+1. Create a **PostgreSQL** service on Railway.
+2. Open the service → **Connect** and copy the **public** connection URL
+   (`DATABASE_PUBLIC_URL`, not the internal one — Render is outside Railway's private network).
+3. Keep it handy for Render's `DATABASE_URL`. If Prisma reports an SSL error, append
+   `?sslmode=require`.
+
+### Render (backend)
+
+Create a **Web Service** from this repository with:
+
+| Setting | Value |
+|---------|-------|
+| Root Directory | `backend` |
+| Build Command | `npm install && npm run build` |
+| Start Command | `npm run start:prod` |
+
+`start:prod` runs `prisma migrate deploy` before booting the API, so **every deploy applies the
+Prisma migrations** and creates/updates the tables. Set these environment variables:
+
+| Variable | Value |
+|----------|-------|
+| `DATABASE_URL` | Railway **public** connection URL |
+| `JWT_SECRET` | a long random string (**at least 32 characters**) |
+| `JWT_EXPIRES_IN` | `7d` |
+| `BCRYPT_ROUNDS` | `10` |
+| `CORS_ORIGIN` | your deployed frontend origin (e.g. `https://your-frontend.vercel.app`) |
+
+A `render.yaml` blueprint is included so a Blueprint deploy configures all of this automatically.
+
+### First-time migration + demo data
+
+If the Railway database is empty ("no tables"), apply the schema once. Either redeploy on Render
+with `npm run start:prod` as the Start Command, or run it from your machine against the Railway URL:
+
+```bash
+cd backend
+$env:DATABASE_URL="postgresql://postgres:PASSWORD@HOST:PORT/railway?sslmode=require"
+npx prisma migrate deploy      # creates all tables
+npm run db:seed                # admin + demo user + eleven events (idempotent)
+
+# PowerShell: clear the temporary override afterwards
+Remove-Item Env:\DATABASE_URL
+```
+
+> `prisma` is a **production dependency**, so the CLI is installed on Render and `migrate deploy`
+> works at boot. `tsx` is only needed to run the optional seed (it is installed during the build).
+
+---
+
 ## My AI Usage
 
 ### Tools used

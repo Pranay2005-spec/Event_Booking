@@ -1,0 +1,28 @@
+# Render Blueprint for the EventHub backend.
+#
+# The database lives on Railway, so DATABASE_URL (and JWT_SECRET / CORS_ORIGIN)
+# are supplied as dashboard secrets (sync: false) rather than committed here.
+#
+# `start:prod` runs `prisma migrate deploy` before booting the API, so every
+# deploy applies any pending Prisma migrations and the tables always exist.
+services:
+  - type: web
+    name: eventhub-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/events
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: BCRYPT_ROUNDS
+        value: "10"
+      - key: CORS_ORIGIN
+        sync: false

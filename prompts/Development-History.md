@@ -144,3 +144,11 @@ pm run build clean.
 - Captured eight screenshots in docs/screenshots (home, events, login, register, booking details, seat map, my bookings, admin) using headless Chrome, driving authenticated screens over the DevTools Protocol.
 - Exported the raw AI transcripts for all five project sessions to prompts/raw/*.json via opencode session export --sanitize (credentials redacted, JSON validated).
 - Confirmed .env / .env.test are ignored and no secrets are tracked; removed a temporary PDF text extraction.
+
+### 2026-12-13 (session 05) — Render + Railway deployment fix
+- Symptom: backend deployed on Render, database on Railway, but the Railway database had no tables because Prisma migrations were never applied against it.
+- Moved `prisma` from devDependencies to dependencies so the CLI is installed in production and can run migrations at boot on Render.
+- Added scripts: `start:prod` (`prisma migrate deploy && node dist/server.js`) and `db:setup` (`prisma migrate deploy && prisma db seed`). Existing `db:deploy` and `db:seed` retained.
+- Added `render.yaml` blueprint (root `backend`, build `npm install && npm run build`, start `npm run start:prod`, health check `/api/events`, secrets synced from the dashboard).
+- Documented Render + Railway setup in the README, including the one-time `npx prisma migrate deploy` / `npm run db:seed` command against the Railway public URL and the `?sslmode=require` note.
+- Verified locally: `npm install` regenerated the client, `npm run db:deploy` reports no pending migrations, `npm run build` passes.

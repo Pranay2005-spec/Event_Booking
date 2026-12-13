@@ -106,6 +106,11 @@
       uncommitted changes; the assessment requires all work committed with AI
       co-author trailers. TDD red/green history is thin (one large early commit).
 - [ ] (Optional) Deploy to a live host for brownie points.
+- [ ] **Render + Railway**: backend is live on Render against a Railway Postgres, but the
+      Railway DB had no tables. Fixed in-repo: `prisma` moved to dependencies, `start:prod`
+      runs `prisma migrate deploy`, `render.yaml` added, README deployment section written.
+      Remaining: commit + push, then redeploy on Render (or run `npx prisma migrate deploy`
+      once against the Railway public URL) and seed demo data.
 
 ---
 
